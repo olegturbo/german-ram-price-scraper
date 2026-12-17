@@ -43,19 +43,62 @@ RAM_PARSING/
 
 ## Installation
 
+Clone the repository and enter the project directory:
+
 ```bash
 git clone <repository-url>
 cd RAM_PARSING
+```
+
+Create a virtual environment and install the dependencies:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
+```
+
+Install the browser used for Mindfactory (needed only for that shop):
+
+```bash
+patchright install chromium
 ```
 
 ## Configuration
 
-Set up your scraping and storage preferences in `config.py`, including:
+### Database (environment variables)
 
-- Database connection parameters
-- Proxy configuration
-- Site-specific request settings
+Database credentials are read **only from environment variables**, never from `config.py`:
+
+| Variable      | Default            | Meaning                                         |
+| ------------- | ------------------ | ----------------------------------------------- |
+| `DATABASE`    | –                  | database name, e.g. `scraper_db`                |
+| `DB_USER`     | your system user   | PostgreSQL user                                 |
+| `PASSWORD`    | –                  | PostgreSQL password                             |
+| `DB_HOST`     | `localhost`        | server host                                     |
+| `PORT`        | `5432`             | server port                                     |
+| `DB_ENABLED`  | `1`                | `0` / `false` disables the database (same as `--no-db`) |
+
+The scraper does not load a `.env` file by itself. You can keep the values in `.env` (it is in `.gitignore`)
+and load them into the shell before running:
+
+```bash
+set -a; source .env; set +a
+```
+
+Products are inserted into a `products` table with one JSONB column:
+
+```sql
+CREATE TABLE IF NOT EXISTS products (id SERIAL PRIMARY KEY, details JSONB);
+```
+
+If the database is unreachable, the run continues and only the JSON files are written.
+
+### Other settings
+
+`config.py` (optional, in `.gitignore`) can override the request `HEADERS`, the `PROXY` (default Tor at
+`socks5://127.0.0.1:9050`) and the shop URLs. `SCRAPER_PROXY` in the environment overrides the proxy, and
+`--no-proxy` disables it for a run.
 
 ## Usage
 
