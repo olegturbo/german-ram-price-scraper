@@ -1,0 +1,6 @@
+curl_cffi>=0.16
+beautifulsoup4>=4.12
+lxml>=5.0
+patchright>=1.50
+psycopg2-binary>=2.9
+python-tornet>=2.2   # opțional: schimbarea IP-ului Tor pentru Mindfactory
